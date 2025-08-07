@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Malla Curricular de Psicología</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f0faff;
+      color: #003366;
+      padding: 20px;
+      margin: 0;
+    }
+
+    h1 {
+      text-align: center;
+      color: #006699;
+    }
+
+    #malla {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 15px;
+      padding: 20px;
+      max-width: 1200px;
+      margin: auto;
+    }
+
+    .materia {
+      background: #d9f1ff;
+      border: 2px solid #b3e0ff;
+      border-radius: 10px;
+      padding: 15px;
+      text-align: center;
+      transition: transform 0.2s;
+      box-shadow: 0 2px 5px rgba(0, 102, 153, 0.1);
+      cursor: pointer;
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    .materia.desbloqueada {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .materia.aprobada {
+      background: #a3e4ff;
+      border-color: #66d0ff;
+      text-decoration: line-through;
+    }
+
+    .materia:hover {
+      transform: scale(1.05);
+    }
+
+    .grupo-label {
+      grid-column: span 6;
+      text-align: left;
+      font-weight: bold;
+      color: #005577;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Malla Curricular Interactiva – Psicología</h1>
+  <div id="malla"></div>
+
+  <script>
+    const materias = [
+  { nombre: "Psicología General I", grupo: Math.ceil(1/6), correlativas: [] },
+  { nombre: "Historia de la Psicología", grupo: Math.ceil(2/6), correlativas: [] },
+  { nombre: "Fundamentos de Antropología y Filosofía", grupo: Math.ceil(3/6), correlativas: [] },
+  { nombre: "Fundamentos de Sociología", grupo: Math.ceil(4/6), correlativas: [] },
+  { nombre: "Psicología de la Salud", grupo: Math.ceil(5/6), correlativas: [] },
+  { nombre: "Psicología General II", grupo: Math.ceil(6/6), correlativas: ["Psicología General I"] },
+  { nombre: "Psicología Social", grupo: Math.ceil(7/6), correlativas: ["Psicología General I", "Historia de la Psicología", "Fundamentos de Antropología y Filosofía", "Fundamentos de Sociología"] },
+  { nombre: "Biología y Neurofisiología del Comportamiento", grupo: Math.ceil(8/6), correlativas: [] },
+  { nombre: "Nuevas Ciencias de la Conducta I", grupo: Math.ceil(9/6), correlativas: ["Psicología General I", "Historia de la Psicología"] },
+  { nombre: "Metodología de la Investigación I", grupo: Math.ceil(10/6), correlativas: [] },
+  { nombre: "Taller de Desarrollo Personal I", grupo: Math.ceil(11/6), correlativas: [] },
+  { nombre: "Psicología de los Procesos Grupales", grupo: Math.ceil(12/6), correlativas: ["Psicología Social"] },
+  { nombre: "Psicopatología I", grupo: Math.ceil(13/6), correlativas: ["Historia de la Psicología", "Psicología General II"] },
+  { nombre: "Psicología del Desarrollo I", grupo: Math.ceil(14/6), correlativas: ["Psicología General II", "Biología y Neurofisiología del Comportamiento"] },
+  { nombre: "Psicología del Aprendizaje", grupo: Math.ceil(15/6), correlativas: ["Psicología General II"] },
+  { nombre: "Nuevas Ciencias de la Conducta II", grupo: Math.ceil(16/6), correlativas: ["Nuevas Ciencias de la Conducta I"] },
+  { nombre: "Neuropsicología", grupo: Math.ceil(17/6), correlativas: ["Biología y Neurofisiología del Comportamiento"] },
+  { nombre: "Familia y Sistemas Sociales", grupo: Math.ceil(18/6), correlativas: ["Psicología Social"] },
+  { nombre: "Psicología del Desarrollo II", grupo: Math.ceil(19/6), correlativas: ["Psicología del Desarrollo I"] },
+  { nombre: "Diversidad e Inclusión", grupo: Math.ceil(20/6), correlativas: ["Psicología de la Salud", "Psicología Social"] },
+  { nombre: "Psicopatología II", grupo: Math.ceil(21/6), correlativas: ["Psicopatología I", "Psicología del Desarrollo I"] },
+  { nombre: "Taller de Desarrollo Personal II", grupo: Math.ceil(22/6), correlativas: ["Nuevas Ciencias de la Conducta I", "Metodología de la Investigación I", "Taller de Desarrollo Personal I"] },
+  { nombre: "Metodología de la Investigación II", grupo: Math.ceil(23/6), correlativas: ["Metodología de la Investigación I"] },
+  { nombre: "Teoría y Técnica de Exploración y Diagnóstico I", grupo: Math.ceil(24/6), correlativas: ["Psicopatología II"] },
+  { nombre: "Psicología Educacional I", grupo: Math.ceil(25/6), correlativas: ["Psicología del Aprendizaje"] },
+  { nombre: "Psicopatología II", grupo: Math.ceil(26/6), correlativas: ["Psicopatología II"] },
+  { nombre: "Psicología de la Actividad Física y Deporte", grupo: Math.ceil(27/6), correlativas: ["Psicología del Desarrollo II", "Psicología Educacional I"] },
+  { nombre: "Psicoterapia I", grupo: Math.ceil(28/6), correlativas: ["Psicología de los Procesos Grupales", "Psicopatología II"] },
+  { nombre: "Salud Pública y Salud Mental", grupo: Math.ceil(29/6), correlativas: ["Psicología de la Salud", "Familia y Sistemas Sociales"] },
+  { nombre: "Teoría y Técnica de Exploración y Diagnóstico II", grupo: Math.ceil(30/6), correlativas: ["Psicología del Desarrollo II", "Teoría y Técnica de Exploración y Diagnóstico I"] },
+  { nombre: "Clínica Psicológica de Adultos", grupo: Math.ceil(31/6), correlativas: ["Psicopatología II"] },
+  { nombre: "Bases de Psicofarmacología Clínica", grupo: Math.ceil(32/6), correlativas: ["Psicopatología II"] },
+  { nombre: "Seminario de Ética y Deontología", grupo: Math.ceil(33/6), correlativas: ["Fundamentos de Antropología y Filosofía", "Diversidad e Inclusión"] },
+  { nombre: "Psicoterapia II", grupo: Math.ceil(34/6), correlativas: ["Psicoterapia I"] },
+  { nombre: "Intervenciones en Psicología Comunitaria", grupo: Math.ceil(35/6), correlativas: ["Salud Pública y Salud Mental"] },
+  { nombre: "Psicología Jurídica y Forense", grupo: Math.ceil(36/6), correlativas: ["Teoría y Técnica de Exploración y Diagnóstico II", "Seminario de Ética y Deontología"] },
+  { nombre: "Clínica de Niños y Adolescentes", grupo: Math.ceil(37/6), correlativas: ["Clínica Psicológica de Adultos"] },
+  { nombre: "Orientación Vocacional y Ocupacional", grupo: Math.ceil(38/6), correlativas: ["Psicología Educacional I", "Teoría y Técnica de Exploración y Diagnóstico II"] },
+  { nombre: "Psicología Laboral y Organizacional", grupo: Math.ceil(39/6), correlativas: ["Psicología de los Procesos Grupales"] },
+  { nombre: "Tratamiento de Trastornos Psicosomáticos y del Stress", grupo: Math.ceil(40/6), correlativas: ["Clínica de Niños y Adolescentes"] },
+  { nombre: "Psicodiagnóstico Aplicado", grupo: Math.ceil(41/6), correlativas: ["Psicopatología II", "Teoría y Técnica de Exploración y Diagnóstico II"] },
+  { nombre: "Seminario de Planificación de Carrera e Inserción Laboral", grupo: Math.ceil(42/6), correlativas: ["Metodología de la Investigación I", "Seminario de Ética y Deontología"] },
+  { nombre: "Taller de Estudio de Casos", grupo: Math.ceil(43/6), correlativas: ["Psicología Educacional I", "Clínica Psicológica de Adultos", "Intervenciones en Psicología Comunitaria", "Psicología Jurídica y Forense", "Psicología Laboral y Organizacional"] },
+  { nombre: "Práctica Profesional Supervisada", grupo: Math.ceil(44/6), correlativas: ["Psicología de los Procesos Grupales", "Psicología del Aprendizaje", "Psicopatología II", "Teoría y Técnica de Exploración y Diagnóstico I"] },
+  { nombre: "Tutorías de Práctica Profesional Supervisada", grupo: Math.ceil(45/6), correlativas: ["Psicología de los Procesos Grupales", "Psicología del Aprendizaje", "Psicopatología II", "Teoría y Técnica de Exploración y Diagnóstico I"] },
+  { nombre: "Seminario de Trabajo Final Integrador", grupo: Math.ceil(46/6), correlativas: ["Metodología de la Investigación II", "Psicología Educacional I", "Intervenciones en Psicología Comunitaria", "Psicología Jurídica y Forense", "Clínica de Niños y Adolescentes", "Psicología Laboral y Organizacional"] },
+  { nombre: "Psicología Educacional II", grupo: Math.ceil(47/6), correlativas: ["Psicología Educacional I", "Seminario de Ética y Deontología"] },
+  { nombre: "Enseñanza y Aprendizaje", grupo: Math.ceil(48/6), correlativas: ["Psicología Educacional I", "Seminario de Ética y Deontología"] },
+  { nombre: "Electiva (Educacional–Jurídica)", grupo: Math.ceil(49/6), correlativas: ["Taller de Estudio de Casos"] },
+  { nombre: "Clínica Psicológica Cognitivo Sistémica", grupo: Math.ceil(50/6), correlativas: ["Seminario de Ética y Deontología", "Clínica de Niños y Adolescentes"] },
+  { nombre: "Intervención Psicológica en Servicios de Salud", grupo: Math.ceil(51/6), correlativas: ["Salud Pública y Salud Mental", "Seminario de Ética y Deontología"] },
+  { nombre: "Electiva (Clínica)", grupo: Math.ceil(52/6), correlativas: ["Taller de Estudio de Casos"] },
+  { nombre: "Consultoría Laboral y Organizacional", grupo: Math.ceil(53/6), correlativas: ["Seminario de Ética y Deontología", "Psicología Laboral y Organizacional"] },
+  { nombre: "Asesoramiento de PyMEs y Empresas", grupo: Math.ceil(54/6), correlativas: ["Seminario de Ética y Deontología", "Psicología Laboral y Organizacional"] },
+];
+
+    const malla = document.getElementById("malla");
+    const aprobadas = new Set();
+    const materiaElements = {};
+
+    function crearMalla() {
+      const grupos = [...new Set(materias.map(m => m.grupo))].sort((a, b) => a - b);
+
+      grupos.forEach(grupo => {
+        const label = document.createElement("div");
+        label.className = "grupo-label";
+        label.textContent = "Bloque " + grupo;
+        malla.appendChild(label);
+
+        materias
+          .filter(m => m.grupo === grupo)
+          .forEach(materia => {
+            const div = document.createElement("div");
+            div.className = "materia";
+            div.textContent = materia.nombre;
+
+            div.addEventListener("click", () => {
+              if (aprobadas.has(materia.nombre)) {
+                aprobadas.delete(materia.nombre);
+                div.classList.remove("aprobada");
+              } else {
+                aprobadas.add(materia.nombre);
+                div.classList.add("aprobada");
+              }
+              actualizarEstadoMaterias();
+            });
+
+            malla.appendChild(div);
+            materiaElements[materia.nombre] = div;
+          });
+      });
+    }
+
+    function actualizarEstadoMaterias() {
+      materias.forEach(materia => {
+        const div = materiaElements[materia.nombre];
+        const desbloqueada = materia.correlativas.every(c => aprobadas.has(c)) || materia.correlativas.length === 0;
+
+        if (aprobadas.has(materia.nombre)) {
+          div.classList.add("aprobada");
+          div.classList.add("desbloqueada");
+        } else if (desbloqueada) {
+          div.classList.add("desbloqueada");
+        } else {
+          div.classList.remove("desbloqueada");
+        }
+      });
+    }
+
+    crearMalla();
+    actualizarEstadoMaterias();
+  </script>
+</body>
+</html>
